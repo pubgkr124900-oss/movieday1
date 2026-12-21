@@ -1,0 +1,15 @@
+cd /workspaces/movieday1/movieday-source
+
+cp .gitignore .easignore
+
+cat >> .easignore <<'EOF'
+
+.agents/
+apps/desktop-tauri/
+**/node_modules/
+**/.git/
+EOF
+
+chmod -R a+rX apps/mobile
+
+eas build --platform android --profile preview
