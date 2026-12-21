@@ -1,15 +1,44 @@
-cd /workspaces/movieday1/movieday-source
+name: MovieDay APK Build
 
-cp .gitignore .easignore
+on:
+  workflow_dispatch:
 
-cat >> .easignore <<'EOF'
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-.agents/
-apps/desktop-tauri/
-**/node_modules/
-**/.git/
-EOF
+    steps:
+      - name: Get project
+        uses: actions/checkout@v4
 
-chmod -R a+rX apps/mobile
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-eas build --platform android --profile preview
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          npm install
+
+      - name: Generate Android
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build APK
+        working-directory: apps/mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MovieDay-APK
+          path: apps/mobile/android/app/build/outputs/apk/release/*.apk
+        
